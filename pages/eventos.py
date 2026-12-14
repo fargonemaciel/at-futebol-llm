@@ -1,6 +1,7 @@
 import streamlit as st
 
 from utils.dados import carregar_eventos
+from utils.eventos import selecionar_eventos_principais
 
 match_id = st.session_state["match_id"]
 
@@ -96,4 +97,76 @@ st.download_button(
     data=arquivo_csv,
     file_name="eventos_partida_filtrados.csv",
     mime="text/csv",
+)
+
+st.divider()
+st.subheader("Gols, assistências e cartões")
+
+eventos_principais = selecionar_eventos_principais(
+    carregar_eventos(st.session_state["match_id"])
+)
+
+categorias = {
+    "Todos": None,
+    "Gols, incluindo gols contra": ["Gol", "Gol contra"],
+    "Assistências para gol": ["Assistência para gol"],
+    "Cartões": ["Cartão"],
+}
+
+filtro = st.selectbox(
+    "Mostrar acontecimentos",
+    options=list(categorias),
+    key="filtro_eventos_principais",
+)
+
+categorias_selecionadas = categorias[filtro]
+
+if categorias_selecionadas is not None:
+    eventos_principais = eventos_principais.loc[
+        eventos_principais["categoria"].isin(categorias_selecionadas)
+    ]
+
+if eventos_principais.empty:
+    st.info("Nenhum acontecimento encontrado para esse filtro.")
+else:
+    tabela = eventos_principais.copy()
+
+    nomes_periodos = {
+        1: "Primeiro tempo",
+        2: "Segundo tempo",
+        3: "Primeiro tempo da prorrogação",
+        4: "Segundo tempo da prorrogação",
+    }
+
+    nomes_cartoes = {
+        "Yellow Card": "Amarelo",
+        "Second Yellow": "Segundo amarelo — expulsão",
+        "Red Card": "Vermelho direto",
+        "": "",
+    }
+
+    tabela["periodo"] = tabela["periodo"].map(nomes_periodos)
+    tabela["cartao"] = tabela["cartao"].replace(nomes_cartoes)
+
+    st.dataframe(
+        tabela.rename(
+            columns={
+                "periodo": "Etapa",
+                "minuto": "Minuto",
+                "segundo": "Segundo",
+                "equipe": "Equipe",
+                "jogador": "Jogador",
+                "categoria": "Acontecimento",
+                "cartao": "Cartão",
+            }
+        ),
+        hide_index=True,
+        use_container_width=True,
+    )
+
+st.caption(
+    "Esta seção usa os eventos da partida inteira, incluindo a "
+    "prorrogação e excluindo a disputa de pênaltis. "
+    "Seus filtros são independentes da tabela de eventos brutos acima. "
+    "Em gols contra, a equipe exibida é a que sofreu o gol."
 )

@@ -80,6 +80,33 @@ finalizacoes = st.Page("pages/finalizacoes.py", title="Finalizações", icon="�
 
 eventos = st.Page("pages/eventos.py", title="Eventos", icon="📅")
 
-pg = st.navigation([inicio, visao_geral, passes, finalizacoes, eventos])
+perfis_jogadores = st.Page(
+    "pages/perfis_jogadores.py", title="Perfis dos Jogadores", icon="👤"
+)
+
+textos_partida = st.Page(
+    "pages/textos_partida.py",
+    title="Textos da Partida",
+    icon="📝",
+)
+
+assistente = st.Page(
+    "pages/assistente.py",
+    title="Assistente da Partida",
+    icon="💬",
+)
+
+pg = st.navigation(
+    [
+        inicio,
+        visao_geral,
+        passes,
+        finalizacoes,
+        eventos,
+        perfis_jogadores,
+        textos_partida,
+        assistente,
+    ]
+)
 
 pg.run()

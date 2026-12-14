@@ -61,7 +61,7 @@ def preparar_contexto_partida(
     principais["etapa"] = principais["periodo"].map(nomes_periodos)
 
     return {
-        "partida_id": partida_id,
+        "partida_id": int(partida_id),
         "placar_partida": placar,
         "teve_prorrogacao": bool(dados["period"].isin([3, 4]).any()),
         "placar_disputa_penaltis": placar_penaltis,

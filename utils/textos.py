@@ -108,7 +108,11 @@ def _preparar_contexto_textual(contexto: dict) -> dict:
     return preparado
 
 
-def _gerar_texto(contexto: dict, orientacao: str) -> str:
+def _gerar_texto(
+    contexto: dict,
+    orientacao: str,
+    instrucoes: str = INSTRUCOES_BASE,
+) -> str:
     modelo = criar_modelo()
 
     contexto_textual = _preparar_contexto_textual(contexto)
@@ -121,7 +125,7 @@ def _gerar_texto(contexto: dict, orientacao: str) -> str:
 
     resposta = modelo.invoke(
         [
-            ("system", INSTRUCOES_BASE),
+            ("system", instrucoes),
             ("human", f"{orientacao}\n\nContexto da partida:\n{dados}"),
         ]
     )
@@ -147,10 +151,74 @@ def _gerar_texto(contexto: dict, orientacao: str) -> str:
 
 
 def gerar_sumarizacao(contexto: dict) -> str:
-    return _gerar_texto(
-        contexto,
-        "Produza uma sumarização clara, concisa e amigável.",
+    placar = list(contexto["placar_partida"].items())
+    (equipe_a, gols_a), (equipe_b, gols_b) = placar
+
+    complemento = (
+        " após a prorrogação"
+        if contexto["teve_prorrogacao"]
+        else " no tempo regulamentar"
     )
+
+    if gols_a == gols_b:
+        abertura = (
+            f"{equipe_a} e {equipe_b} empataram por {gols_a} a {gols_b}{complemento}."
+        )
+    else:
+        abertura = (
+            f"O placar ao término da partida{complemento} foi "
+            f"{equipe_a} {gols_a} a {gols_b} {equipe_b}."
+        )
+
+    penaltis = contexto["placar_disputa_penaltis"]
+
+    if penaltis is not None:
+        pontos_a = penaltis[equipe_a]
+        pontos_b = penaltis[equipe_b]
+
+        if pontos_a != pontos_b:
+            vencedor, perdedor = (
+                (equipe_a, equipe_b) if pontos_a > pontos_b else (equipe_b, equipe_a)
+            )
+
+            abertura += (
+                f" Depois, na disputa de pênaltis, {vencedor} venceu "
+                f"{perdedor} por {penaltis[vencedor]} "
+                f"a {penaltis[perdedor]}."
+            )
+        else:
+            abertura += (
+                f" A disputa de pênaltis apresenta placar registrado "
+                f"de {pontos_a} a {pontos_b}, sem vencedor identificado."
+            )
+
+    contexto_eventos = {
+        "eventos_principais": contexto["eventos_principais"],
+    }
+
+    instrucoes = """
+Você transforma registros de futebol em um parágrafo descritivo,
+claro e amigável, em português.
+
+Use exclusivamente os acontecimentos fornecidos.
+Cite os gols e as expulsões, identificando suas etapas corretamente.
+Segundo cartão amarelo não significa vermelho direto.
+Os minutos informados pertencem ao relógio da partida, não representam
+minutos transcorridos desde o início da prorrogação.
+Não invente assistências, efeitos táticos, emoções ou acontecimentos.
+Não informe resultado, vencedor, classificação ou disputa de pênaltis:
+essas informações serão apresentadas separadamente pela aplicação.
+Não acrescente introdução nem conclusão genérica.
+Se não houver acontecimentos na seleção, informe isso brevemente.
+"""
+
+    descricao = _gerar_texto(
+        contexto_eventos,
+        "Descreva os gols e as expulsões registrados.",
+        instrucoes=instrucoes,
+    )
+
+    return f"{abertura}\n\n{descricao}"
 
 
 def gerar_narracao(contexto: dict, estilo: str) -> str:
