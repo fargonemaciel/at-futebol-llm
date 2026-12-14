@@ -12,6 +12,7 @@ home_score = st.session_state["home_score"]
 away_score = st.session_state["away_score"]
 
 st.title("📊 Visão Geral da Partida")
+st.caption(f"ID da partida: {st.session_state['match_id']}")
 st.write(
     f"""
     **{st.session_state["competition_name"]}**
@@ -105,7 +106,7 @@ with tab1:
 with tab2:
     st.subheader(home_team)
     c1, c2, c3 = st.columns(3)
-    c1.metric("Chutes", home_score)
+    c1.metric("Chutes", chutes_home)
 
     c2.metric("Precisão de passe", f"{precisao_home:.1f}%")
 
@@ -113,7 +114,7 @@ with tab2:
 
     st.subheader(away_team)
     c1, c2, c3 = st.columns(3)
-    c1.metric("Chutes", away_score)
+    c1.metric("Chutes", chutes_away)
 
     c2.metric("Precisão de passe", f"{precisao_away:.1f}%")
 

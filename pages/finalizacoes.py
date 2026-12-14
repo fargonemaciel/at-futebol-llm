@@ -49,7 +49,7 @@ for _, chute in chutes_filtrados.iterrows():
         y = localizacao[1]
         xg = chute["shot_statsbomb_xg"]
         resultado = chute["shot_outcome"]
-        tamanho = 100 + (xg / 700)
+        tamanho = 100 + (xg * 700)
 
         if resultado == "Goal":
             pitch.scatter(x, y, ax=ax, s=tamanho, color="green", edgecolor="black")
