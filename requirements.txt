@@ -4,3 +4,4 @@ statsbombpy
 mplsoccer
 seaborn
 matplotlib
+langchain-openai
