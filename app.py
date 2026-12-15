@@ -4,7 +4,7 @@ from utils.dados import carregar_competicoes, carregar_partidas
 
 competicoes = carregar_competicoes()
 
-st.sidebar.header("Fitros")
+st.sidebar.header("Filtros")
 
 # Competições
 catalogo_competicoes = competicoes[
@@ -39,6 +39,10 @@ season_id = linha_temporada["season_id"]
 partidas = carregar_partidas(competition_id, season_id)
 partidas_opcoes = partidas.copy()
 
+if partidas_opcoes.empty:
+    st.sidebar.warning("Nenhuma partida disponível nesses filtros.")
+    st.stop()
+
 partidas_opcoes["Partida"] = (
     partidas_opcoes["match_date"].astype(str)
     + " - "
@@ -47,11 +51,23 @@ partidas_opcoes["Partida"] = (
     + partidas_opcoes["away_team"]
 )
 
-partida_selecionada = st.sidebar.selectbox("Partida:", partidas_opcoes["Partida"])
-linha_partida = partidas_opcoes[partidas_opcoes["Partida"] == partida_selecionada].iloc[
-    0
+descricoes = partidas_opcoes.set_index("match_id")["Partida"].to_dict()
+
+ids_disponiveis = [
+    int(partida_id) for partida_id in partidas_opcoes["match_id"].tolist()
 ]
-match_id = linha_partida["match_id"]
+
+match_id = st.sidebar.selectbox(
+    "Partida por ID:",
+    options=ids_disponiveis,
+    format_func=lambda partida_id: f"ID {partida_id} | {descricoes[partida_id]}",
+)
+
+linha_partida = partidas_opcoes.loc[partidas_opcoes["match_id"].eq(match_id)].iloc[0]
+
+partida_selecionada = linha_partida["Partida"]
+
+st.sidebar.caption("IDs disponíveis para a competição e temporada selecionadas.")
 
 # Session State
 
@@ -61,7 +77,6 @@ st.session_state["match_id"] = match_id
 st.session_state["match_name"] = partida_selecionada
 st.session_state["competition_name"] = competicao_selecionada
 st.session_state["season_name"] = temporada_selecionada
-st.session_state["match_date"] = partida_selecionada
 
 st.session_state["home_team"] = linha_partida["home_team"]
 st.session_state["away_team"] = linha_partida["away_team"]
